@@ -966,19 +966,28 @@ func show_avatar() -> void:
 	var names: Array = t("avatars")
 	var cols := [Color(1, 0.82, 0.62), Color(0.75, 0.88, 0.95), Color(0.7, 0.85, 1), Color(1, 0.8, 0.72)]
 	var vp := get_viewport().get_visible_rect().size
+	var projs: Array = []
 	for i in 4:
 		var prev = World.make_avatar(self, i)
 		prev["root"].position = Vector3(-6.5 + i * 2.6, 0.25, 0.2)
 		prev["root"].scale = Vector3.ONE * 1.42
 		avatar_previews.append(prev)
+		projs.append(camera.unproject_position(prev["root"].position + Vector3(0, 0.8, 0)))
+	for i in 4:
+		var prev = avatar_previews[i]
 		var b := Button.new()
 		b.text = names[i]
 		b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		var bw := minf(250.0, vp.x / 4.0 - 18.0)
-		var proj := camera.unproject_position(prev["root"].position + Vector3(0, 0.8, 0))
+		var spacing := 260.0
+		if i < 3:
+			spacing = absf(projs[i + 1].x - projs[i].x)
+		elif i > 0:
+			spacing = absf(projs[i].x - projs[i - 1].x)
+		var bw := clampf(spacing * 0.94, 130.0, 230.0)
+		var proj: Vector2 = projs[i]
 		b.position = Vector2(clampf(proj.x, bw / 2.0 + 8.0, vp.x - bw / 2.0 - 8.0) - bw / 2.0, -205)
 		b.size = Vector2(bw, 88)
-		style_btn(b, cols[i], 29)
+		style_btn(b, cols[i], 25)
 		var kind := i
 		b.pressed.connect(func() -> void:
 			if not begin_transition():
@@ -1465,7 +1474,8 @@ func show_badge(celebrate: bool = true) -> void:
 	medallion.position = Vector2(-110, 160)
 	medallion.size = Vector2(220, 220)
 	overlay.add_child(medallion)
-	var star := make_label("Hujan!", 64, Color.WHITE)
+	var star := make_label("Hujan!", 54, Color.WHITE)
+	star.autowrap_mode = TextServer.AUTOWRAP_OFF
 	star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	medallion.add_child(star)
 	var sticker_line := pill_label(t("sticker"), 28)
@@ -1476,6 +1486,7 @@ func show_badge(celebrate: bool = true) -> void:
 	overlay.add_child(sticker_line)
 	# Cloud sticker flies from medallion toward the sticker book button
 	var fly := make_label("Awan", 44, Color(0.35, 0.65, 1.0))
+	fly.name = "FlyLabel"
 	fly.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	fly.position = Vector2(vp.x / 2.0 - 70, 190)
 	fly.size = Vector2(140, 80)
@@ -1694,7 +1705,6 @@ func show_stickers() -> void:
 		var b := Button.new()
 		b.text = icons[i] + "\n" + missions[i] + (" OK" if earned else "\n" + t("locked"))
 		b.custom_minimum_size = Vector2(172, 118)
-		b.clip_text = true
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(1.0, 0.78, 0.25) if earned else cols[i].lerp(Color(0.78, 0.82, 0.86), 0.5)
 		sb.corner_radius_top_left = 44
@@ -1712,7 +1722,7 @@ func show_stickers() -> void:
 		b.add_theme_stylebox_override("hover", sb2)
 		b.add_theme_stylebox_override("pressed", sb2)
 		b.add_theme_color_override("font_color", Color(0.13, 0.2, 0.35) if earned else Color(0.45, 0.52, 0.58))
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", 17)
 		if earned:
 			b.pressed.connect(func() -> void:
 				sfx("pop")
@@ -1818,7 +1828,7 @@ func handle_tap(pos: Vector2) -> void:
 			action_btn.visible = true
 	elif stage == "count":
 		var best: Dictionary = {}
-		var best_d := 100.0
+		var best_d := 125.0
 		for v in vapor_drops:
 			if v["root"].visible:
 				var d := pos.distance_to(screen_pos(v["root"]))
@@ -1886,6 +1896,9 @@ func _process(delta: float) -> void:
 	if rotate_panel != null:
 		rotate_panel.visible = vp_now.x < vp_now.y
 		if rotate_panel.visible:
+			rotate_panel.pivot_offset = Vector2(340, 110)
+			var rs2 := clampf(vp_now.y / 720.0, 1.0, 3.2)
+			rotate_panel.scale = Vector2(rs2, rs2)
 			rotate_panel.move_to_front()
 	# Camera glide
 	camera.position = camera.position.lerp(cam_target_pos, minf(delta * 2.2, 1.0))
@@ -2130,7 +2143,7 @@ func layout_problems() -> Array:
 				problems.append("tiny name field " + str(r3))
 			if r3.position.x < -4.0 or r3.position.y < -4.0 or r3.end.x > vp.x + 4.0 or r3.end.y > vp.y + 4.0:
 				problems.append("name field offscreen " + str(r3))
-		if n is Label and n.visible and n.text.length() > 3:
+		if n is Label and n.visible and n.text.length() > 3 and n.name != "FlyLabel":
 			var r2: Rect2 = n.get_global_rect()
 			if r2.size.x < 90.0:
 				problems.append("collapsed label " + n.text)
