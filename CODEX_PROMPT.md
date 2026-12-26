@@ -76,7 +76,30 @@ Design must read 3D on a phone screenshot, not flat cards on a background.
    what could break, what you cannot verify without a real device.
 9. Build order: prototype scope for Mission 1 only, milestones, what parent
    approves at each gate before you continue.
-10. Questions for parent: only questions that change the design, numbered,
+10. Full product plan, not only missions:
+    - Roadmap: prototype, Mission 1 to 10, seasons, new topics after space
+      and Earth, update cadence, version plan for 12 months.
+    - Content pipeline: how one mission goes from idea to shipped, science
+      fact checking source list, copy writing Bahasa and English, art, audio,
+      test, release. Time and cost estimate per mission.
+    - Distribution: web link, Android APK, Play Store, iOS later, offline play,
+      install size budget, update method without app store.
+    - Audience and growth: who else plays this, Indonesian parents first,
+      channels, shareable moments, no ads to kids, monetization options
+      ranked with parent trust impact, free vs paid decision.
+    - Safety and privacy: kids data rules, no accounts, no tracking by default,
+      COPPA and Indonesian rules basics, parent gate for external links.
+    - Accessibility: reading level, color blindness, motor skills, sound off
+      play, big targets, one hand play.
+    - Quality system: device test matrix, child solo test protocol, bug
+      severity rules, crash reporting without tracking kids, release checklist.
+    - Budget and team: tools, asset packs, paid services, monthly cost,
+      what one parent plus AI agents can do, where human help is needed.
+    - Success metrics: finish rate, replay, child can explain the science,
+      session length, parent verdict. How we measure without analytics on kids.
+    - Risks: platform, cost, content accuracy, scope creep, abandonment plan
+      so the game still works if development stops.
+11. Questions for parent: only questions that change the design, numbered,
     with your recommended answer for each so parent can reply by number.
 
 ## Output format
